@@ -2,18 +2,20 @@ name: CI-CD DevSecOps Production Pipeline
 
 on:
   push:
+    branches:
+      - main
 
 jobs:
-  # ==========================================
-  # STAGE 1: STATIC APPLICATION SECURITY TESTING (SAST)
-  # ==========================================
-    name: Code Quality & Security Scan (SAST)
+  sonarcloud:
+    name: Code Quality and Security Scan
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Source Code Tree
-        uses: actions/checkout@v4.1.7
 
-      - name: SonarCloud Engine Analysis Execution
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+          fetch-depth: 0
+
+      - name: SonarCloud Analysis
         uses: SonarSource/sonarcloud-github-action@v3.1.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -23,3 +25,7 @@ jobs:
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
             -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
             -Dsonar.sources=.
+      - name: SonarQube Quality Gate Check
+        uses: SonarSource/sonarqube-quality-gate-action@v1.1.0
+        timeout-minutes: 5
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
