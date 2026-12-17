@@ -1,39 +1,23 @@
-name: Python CI with SonarCloud
+name: CI-CD DevSecOps Production Pipeline
 
 on:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+  push:
 
 jobs:
-  build:
-    name: Build and Analyze
+  # ==========================================
+  # STAGE 1: STATIC APPLICATION SECURITY TESTING (SAST)
+  # ==========================================
+    name: Code Quality & Security Scan (SAST)
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - name: Checkout Source Code Tree
+        uses: actions/checkout@v4.1.7
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Install Dependencies
-          python -m pip install --upgrade pip
-          pip install flask
-
-      - name: SonarCloud Scan
-        uses: SonarSource/sonarqube-scan-action@v5
+      - name: SonarCloud Engine Analysis Execution
+        uses: SonarSource/sonarcloud-github-action@v3.1.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           args: >
             -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
-            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
             -Dsonar.sources=.
-            -Dsonar.python.version=3.11
